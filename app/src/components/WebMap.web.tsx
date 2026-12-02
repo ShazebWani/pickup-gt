@@ -1,5 +1,5 @@
 // Web-only map (react-native-maps has no web build). Uses Leaflet with
-// CARTO tiles built on OpenStreetMap data. Markers are colored circles so no image assets are needed.
+// OpenStreetMap tiles. Markers are colored circles so no image assets are needed.
 import React, { useEffect, useRef } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import L from 'leaflet';
@@ -18,14 +18,17 @@ export default function WebMap({ center, zoom = 15, markers, onMarkerPress, onMa
   useEffect(() => {
     const el = containerRef.current as unknown as HTMLElement | null;
     if (!el || mapRef.current) return;
-    const map = L.map(el, { zoomControl: true, attributionControl: true }).setView(
+    // Zoom buttons top right: the map tab's title pill covers the top left.
+    const map = L.map(el, { zoomControl: false, attributionControl: true }).setView(
       [center.latitude, center.longitude],
       zoom
     );
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-      maxZoom: 20,
-      subdomains: 'abcd',
-      attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+    L.control.zoom({ position: 'topright' }).addTo(map);
+    // CARTO basemaps now need an API key (every tile came back as an
+    // "API KEY REQUIRED" image), so use OpenStreetMap's standard tiles.
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     }).addTo(map);
     map.on('click', (e: L.LeafletMouseEvent) => handlers.current.onMapPress?.(e.latlng.lat, e.latlng.lng));
     layerRef.current = L.layerGroup().addTo(map);
@@ -50,7 +53,7 @@ export default function WebMap({ center, zoom = 15, markers, onMarkerPress, onMa
         radius: 10,
         color: '#ffffff',
         weight: 3,
-        fillColor: m.color ?? '#1d3557',
+        fillColor: m.color ?? '#0b1f3a',
         fillOpacity: 1,
       });
       if (m.label) marker.bindTooltip(m.label, { direction: 'top', offset: [0, -10] });

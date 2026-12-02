@@ -77,8 +77,13 @@ function RootNavigation() {
           title: 'New game',
           presentation: 'modal',
           headerLeft: () => (
-            <Pressable onPress={() => router.back()} hitSlop={12}>
-              <Text style={{ color: colors.accent, fontSize: 16 }}>Cancel</Text>
+            <Pressable
+              onPress={() => router.back()}
+              hitSlop={12}
+              accessibilityRole="button"
+              style={{ paddingLeft: Platform.OS === 'web' ? 16 : 0, paddingRight: 12 }}
+            >
+              <Text style={{ color: colors.accent, fontSize: 16, fontWeight: '600' }}>Cancel</Text>
             </Pressable>
           ),
         }}

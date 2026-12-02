@@ -202,7 +202,8 @@ export default function CreateGame() {
                 border: `1px solid ${colors.border}`,
                 backgroundColor: colors.surface,
                 color: colors.text,
-                fontFamily: 'inherit',
+                // 'inherit' resolved to the browser's serif default here.
+                fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
               },
             })
           ) : (
