@@ -47,7 +47,7 @@ export default function Login() {
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.badge}>
-          <Ionicons name="basketball" size={30} color={colors.primaryText} />
+          <Ionicons name="basketball" size={32} color={colors.gold} />
         </View>
         <Text style={styles.title}>Pickup GT</Text>
         <Text style={styles.subtitle}>Find a game near you</Text>
@@ -99,6 +99,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: spacing.xl,
     backgroundColor: colors.bg,
+    width: '100%',
+    maxWidth: 440,
+    alignSelf: 'center',
   },
   badge: {
     alignSelf: 'center',
@@ -110,7 +113,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: spacing.md,
   },
-  title: { fontSize: 32, fontWeight: '800', textAlign: 'center', color: colors.text },
+  title: { fontSize: 32, fontWeight: '800', textAlign: 'center', color: colors.primary, letterSpacing: -0.5 },
   subtitle: {
     fontSize: 15,
     color: colors.textMuted,
@@ -135,5 +138,5 @@ const styles = StyleSheet.create({
     marginTop: spacing.xs,
   },
   buttonText: { color: colors.primaryText, fontWeight: '700', fontSize: 16 },
-  link: { textAlign: 'center', marginTop: spacing.lg, color: colors.accent },
+  link: { textAlign: 'center', marginTop: spacing.lg, color: colors.accent, fontWeight: '600' },
 });

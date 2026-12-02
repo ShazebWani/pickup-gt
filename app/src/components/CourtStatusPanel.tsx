@@ -195,18 +195,18 @@ export function CourtStatusPanel({ data, loading, error, elapsedMs, variant, con
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: radius.lg, padding: spacing.md, gap: spacing.sm },
-  title: { fontSize: 16, fontWeight: '700', color: colors.text },
+  card: { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.sm },
+  title: { fontSize: 17, fontWeight: '800', color: colors.primary },
   strong: { fontWeight: '700', color: colors.text, fontSize: 14 },
   body: { color: colors.text, fontSize: 14 },
   note: { color: colors.textMuted, fontSize: 12, lineHeight: 18 },
   error: { color: colors.danger, fontSize: 14 },
-  report: { gap: spacing.xs, borderTopWidth: 1, borderColor: colors.border, paddingTop: spacing.sm },
+  report: { gap: spacing.xs, borderTopWidth: 1, borderColor: colors.border, paddingTop: spacing.md, marginTop: spacing.xs },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  chip: { padding: spacing.sm, borderWidth: 1, borderColor: colors.borderStrong, borderRadius: radius.sm },
+  chip: { paddingVertical: spacing.sm, paddingHorizontal: spacing.md, borderWidth: 1, borderColor: colors.borderStrong, borderRadius: radius.sm, backgroundColor: colors.surface },
   selected: { backgroundColor: colors.primary, borderColor: colors.primary },
   selectedText: { color: colors.primaryText, fontWeight: '600', fontSize: 14 },
-  link: { color: colors.accent, paddingVertical: spacing.sm, fontSize: 14 },
+  link: { color: colors.accent, paddingVertical: spacing.sm, fontSize: 14, fontWeight: '600' },
   form: { gap: spacing.sm, marginTop: spacing.sm },
   input: { borderWidth: 1, borderColor: colors.borderStrong, borderRadius: radius.sm, padding: spacing.md, color: colors.text, fontSize: 14 },
   save: { backgroundColor: colors.primary, padding: spacing.md, borderRadius: radius.sm, alignItems: 'center' },
@@ -217,7 +217,7 @@ const styles = StyleSheet.create({
   stateTitle: { fontSize: 16, fontWeight: '700', color: colors.text, flexShrink: 1 },
   dot: { width: 10, height: 10, borderRadius: 5 },
   dotGreen: { backgroundColor: colors.success },
-  dotAmber: { backgroundColor: '#d4791c' },
+  dotAmber: { backgroundColor: '#b8670f' },
   dotGrey: { backgroundColor: colors.textFaint },
   cta: { alignSelf: 'flex-start', backgroundColor: colors.primary, paddingVertical: spacing.sm, paddingHorizontal: spacing.md, borderRadius: radius.sm, marginTop: spacing.xs },
 });

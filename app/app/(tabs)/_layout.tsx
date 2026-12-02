@@ -14,7 +14,8 @@ export default function TabsLayout() {
         },
         headerStyle: { backgroundColor: colors.surface },
         headerShadowVisible: false,
-        headerTitleStyle: { fontWeight: '800', color: colors.text },
+        headerTitleStyle: { fontWeight: '800', color: colors.primary },
+        sceneStyle: { backgroundColor: colors.bg },
       }}
     >
       <Tabs.Screen

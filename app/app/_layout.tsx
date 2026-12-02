@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { AuthProvider, useAuth } from '../src/context/AuthContext';
-import { View, ActivityIndicator, Pressable, Text, AppState } from 'react-native';
+import { View, ActivityIndicator, Pressable, Text, AppState, Platform, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '../src/theme';
 import { logEvent } from '../src/lib/events';
@@ -107,11 +107,26 @@ function RootNavigation() {
   );
 }
 
+// On a laptop browser the app sits in a phone-width column instead of
+// stretching edge to edge. Phones are narrower than the column, so nothing
+// changes there.
+const COLUMN = 560;
+
 export default function RootLayout() {
+  const { width } = useWindowDimensions();
+  const wide = Platform.OS === 'web' && width > COLUMN;
+  const webColumn = wide
+    ? { flex: 1, width: '100%' as const, maxWidth: COLUMN, alignSelf: 'center' as const,
+        borderLeftWidth: 1, borderRightWidth: 1, borderColor: colors.border, backgroundColor: colors.bg }
+    : { flex: 1 };
   return (
     <AuthProvider>
       <StatusBar style="dark" />
-      <RootNavigation />
+      <View style={{ flex: 1, backgroundColor: wide ? '#e8ecf2' : colors.bg }}>
+        <View style={webColumn}>
+          <RootNavigation />
+        </View>
+      </View>
     </AuthProvider>
   );
 }

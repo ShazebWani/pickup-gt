@@ -1,17 +1,21 @@
+// Navy and gold, matching the ops dashboard. Token names are unchanged, so
+// every screen picks this up without per-screen edits.
 export const colors = {
-  bg: '#f7f7f8',
+  bg: '#f3f5f8',
   surface: '#ffffff',
-  border: '#e7e7ea',
-  borderStrong: '#d8d8dd',
-  text: '#17171a',
-  textMuted: '#68686f',
-  textFaint: '#9a9aa1',
-  primary: '#1b1b1b',
+  border: '#e1e5ec',
+  borderStrong: '#cdd4de',
+  text: '#13233a',
+  textMuted: '#5a6779',
+  textFaint: '#939eae',
+  primary: '#0b1f3a',
   primaryText: '#ffffff',
-  accent: '#2563eb',
-  danger: '#e11d48',
-  success: '#3aa15c',
-  overlay: 'rgba(0,0,0,0.04)',
+  accent: '#1f4f8f',
+  gold: '#c9a94a',
+  goldSoft: '#f5edd6',
+  danger: '#c8243b',
+  success: '#1d7f47',
+  overlay: 'rgba(11,31,58,0.04)',
 };
 
 export const spacing = {
@@ -33,8 +37,8 @@ export const radius = {
 
 export const shadow = {
   card: {
-    shadowColor: '#000',
-    shadowOpacity: 0.06,
+    shadowColor: '#0b1f3a',
+    shadowOpacity: 0.05,
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 2 },
     elevation: 2,
