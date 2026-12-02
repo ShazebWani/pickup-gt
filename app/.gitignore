@@ -4,3 +4,6 @@
 
 expo-env.d.ts
 # @end expo-cli
+# Vercel
+.vercel
+.vercel-link-tmp

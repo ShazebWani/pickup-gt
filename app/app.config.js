@@ -2,6 +2,9 @@ module.exports = {
   expo: {
     name: 'Pickup GT',
     slug: 'pickup-gt',
+    owner: 'shazeb.w',
+    runtimeVersion: { policy: 'sdkVersion' },
+    updates: { url: 'https://u.expo.dev/e3aa023c-177c-4473-8a1c-c1e8b052d93f' },
     version: '1.0.0',
     orientation: 'portrait',
     icon: './assets/images/icon.png',
@@ -29,7 +32,7 @@ module.exports = {
       },
     },
     web: {
-      output: 'static',
+      output: 'single',
       favicon: './assets/images/favicon.png',
     },
     plugins: [
@@ -56,6 +59,7 @@ module.exports = {
       reactCompiler: true,
     },
     extra: {
+      eas: { projectId: 'e3aa023c-177c-4473-8a1c-c1e8b052d93f' },
       apiBaseUrl: process.env.EXPO_PUBLIC_API_BASE_URL ?? '',
       firebaseApiKey: process.env.EXPO_PUBLIC_FIREBASE_API_KEY ?? '',
       firebaseAuthDomain: process.env.EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN ?? '',

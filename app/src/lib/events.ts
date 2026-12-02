@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { auth, db } from './firebase';
 import type { EventType } from '../types';
@@ -17,6 +18,7 @@ export async function logEvent(
       type,
       gameId,
       timestamp: serverTimestamp(),
+      platform: Platform.OS,
       metadata,
     });
   } catch {

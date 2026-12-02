@@ -1,4 +1,5 @@
 import Constants from 'expo-constants';
+import { Platform } from 'react-native';
 import { auth } from './firebase';
 import type { CreateGamePayload } from '../types';
 import { COURT_VENUE_ID, type CourtReportPayload, type CourtResponse } from './courts';
@@ -6,7 +7,7 @@ import { COURT_VENUE_ID, type CourtReportPayload, type CourtResponse } from './c
 const extra = Constants.expoConfig?.extra ?? {};
 
 export const API_BASE_URL: string =
-  extra.apiBaseUrl ?? process.env.EXPO_PUBLIC_API_BASE_URL ?? '';
+  extra.apiBaseUrl || process.env.EXPO_PUBLIC_API_BASE_URL || '';
 
 // Render free tier cold-starts can take well over the default fetch timeout.
 const REQUEST_TIMEOUT_MS = 65_000;
@@ -34,6 +35,7 @@ async function request<T>(
 
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
+    'X-Client-Platform': Platform.OS,
   };
 
   if (options.auth !== false) {

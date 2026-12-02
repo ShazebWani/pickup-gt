@@ -11,19 +11,21 @@ import Constants from 'expo-constants';
 
 const extra = Constants.expoConfig?.extra ?? {};
 
+// `||` (not `??`) so an empty string from app config falls back to the
+// inlined EXPO_PUBLIC_ value; on web the embedded config can be empty.
 const firebaseConfig = {
-  apiKey: extra.firebaseApiKey ?? process.env.EXPO_PUBLIC_FIREBASE_API_KEY,
+  apiKey: extra.firebaseApiKey || process.env.EXPO_PUBLIC_FIREBASE_API_KEY,
   authDomain:
-    extra.firebaseAuthDomain ?? process.env.EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN,
+    extra.firebaseAuthDomain || process.env.EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN,
   projectId:
-    extra.firebaseProjectId ?? process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID,
+    extra.firebaseProjectId || process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID,
   storageBucket:
-    extra.firebaseStorageBucket ??
+    extra.firebaseStorageBucket ||
     process.env.EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET,
   messagingSenderId:
-    extra.firebaseMessagingSenderId ??
+    extra.firebaseMessagingSenderId ||
     process.env.EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
-  appId: extra.firebaseAppId ?? process.env.EXPO_PUBLIC_FIREBASE_APP_ID,
+  appId: extra.firebaseAppId || process.env.EXPO_PUBLIC_FIREBASE_APP_ID,
 };
 
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
