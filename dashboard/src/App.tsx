@@ -210,7 +210,6 @@ export function Body({ data, busy, act }: { data: Overview; busy: boolean; act: 
 
     <section className="panel">
       <div className="panel-head"><h2>People</h2><p>Mark our own accounts as team so they drop out of the counts</p></div>
-      {data.unresolvedTeamEntries.length > 0 && <p className="warn">Not found from TEAM_MEMBERS: {data.unresolvedTeamEntries.join(', ')}</p>}
       {data.people.length === 0 ? <Empty title="No accounts yet" body="People appear here after they sign up in the tester app." /> : <div className="scroll"><table className="data">
         <thead><tr><th>Person</th><th>Card</th><th className="num">Events</th><th>Last seen</th><th>Team</th></tr></thead>
         <tbody>{data.people.map((p) => <tr key={p.uid}>
