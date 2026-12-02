@@ -6,7 +6,6 @@ import {
   Pressable,
   StyleSheet,
   ScrollView,
-  Alert,
   ActivityIndicator,
   Platform,
   KeyboardAvoidingView,
@@ -15,6 +14,8 @@ import {
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import DateTimePicker from '@react-native-community/datetimepicker';
+import WebMap from '../src/components/WebMap';
+import { showAlert } from '../src/lib/alert';
 import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 import { SPORTS, PACES, MAX_JOIN_INSTRUCTIONS, type Pace, type Sport } from '../src/types';
 import { SportChip } from '../src/components/SportChip';
@@ -66,15 +67,15 @@ export default function CreateGame() {
     const lng = selectedVenue?.lng ?? pin?.longitude;
 
     if (!finalSpotName) {
-      Alert.alert('Missing spot', 'Pick a venue or name your custom spot.');
+      showAlert('Missing spot', 'Pick a venue or name your custom spot.');
       return;
     }
     if (lat === undefined || lng === undefined) {
-      Alert.alert('Missing location', 'Pick a venue or drop a pin on the map.');
+      showAlert('Missing location', 'Pick a venue or drop a pin on the map.');
       return;
     }
     if (!pace) {
-      Alert.alert('Missing pace', 'Pick how intense the game will be.');
+      showAlert('Missing pace', 'Pick how intense the game will be.');
       return;
     }
 
@@ -100,7 +101,7 @@ export default function CreateGame() {
     } catch (err) {
       const message =
         err instanceof ApiError ? err.message : (err as Error).message;
-      Alert.alert('Could not create game', message);
+      showAlert('Could not create game', message);
     } finally {
       setSubmitting(false);
     }
@@ -144,20 +145,34 @@ export default function CreateGame() {
 
           <Text style={styles.hint}>Or drop a pin for a custom spot</Text>
           <View style={styles.mapWrap}>
-            <MapView
-              style={styles.map}
-              provider={Platform.OS === 'android' ? PROVIDER_GOOGLE : undefined}
-              initialRegion={CAMPUS_REGION}
-              onPress={(e) => dropPin(e.nativeEvent.coordinate.latitude, e.nativeEvent.coordinate.longitude)}
-            >
-              {pin && <Marker coordinate={pin} />}
-              {selectedVenue && (
-                <Marker
-                  coordinate={{ latitude: selectedVenue.lat, longitude: selectedVenue.lng }}
-                  pinColor={colors.success}
-                />
-              )}
-            </MapView>
+            {Platform.OS === 'web' ? (
+              <WebMap
+                style={styles.map}
+                center={CAMPUS_REGION}
+                markers={[
+                  ...(pin ? [{ id: 'pin', latitude: pin.latitude, longitude: pin.longitude, label: 'Custom spot' }] : []),
+                  ...(selectedVenue
+                    ? [{ id: 'venue', latitude: selectedVenue.lat, longitude: selectedVenue.lng, color: colors.success, label: selectedVenue.name }]
+                    : []),
+                ]}
+                onMapPress={(lat, lng) => dropPin(lat, lng)}
+              />
+            ) : (
+              <MapView
+                style={styles.map}
+                provider={Platform.OS === 'android' ? PROVIDER_GOOGLE : undefined}
+                initialRegion={CAMPUS_REGION}
+                onPress={(e) => dropPin(e.nativeEvent.coordinate.latitude, e.nativeEvent.coordinate.longitude)}
+              >
+                {pin && <Marker coordinate={pin} />}
+                {selectedVenue && (
+                  <Marker
+                    coordinate={{ latitude: selectedVenue.lat, longitude: selectedVenue.lng }}
+                    pinColor={colors.success}
+                  />
+                )}
+              </MapView>
+            )}
           </View>
           {pin && (
             <TextInput
@@ -171,23 +186,46 @@ export default function CreateGame() {
         </Section>
 
         <Section label="Start time">
-          <Pressable
-            style={({ pressed }) => [styles.input, styles.timeInput, pressedStyle(pressed)]}
-            onPress={() => setShowPicker(true)}
-          >
-            <Ionicons name="calendar-outline" size={18} color={colors.textMuted} />
-            <Text style={styles.timeText}>{startTime.toLocaleString()}</Text>
-          </Pressable>
-          {showPicker && (
-            <DateTimePicker
-              value={startTime}
-              mode="datetime"
-              minimumDate={new Date()}
-              onChange={(_, date) => {
-                setShowPicker(Platform.OS === 'ios');
-                if (date) setStartTime(date);
-              }}
-            />
+          {Platform.OS === 'web' ? (
+            React.createElement('input', {
+              type: 'datetime-local',
+              value: toLocalInputValue(startTime),
+              min: toLocalInputValue(new Date()),
+              onChange: (e: { target: { value: string } }) => {
+                const d = new Date(e.target.value);
+                if (!Number.isNaN(d.getTime())) setStartTime(d);
+              },
+              style: {
+                padding: 12,
+                fontSize: 16,
+                borderRadius: 12,
+                border: `1px solid ${colors.border}`,
+                backgroundColor: colors.surface,
+                color: colors.text,
+                fontFamily: 'inherit',
+              },
+            })
+          ) : (
+            <>
+              <Pressable
+                style={({ pressed }) => [styles.input, styles.timeInput, pressedStyle(pressed)]}
+                onPress={() => setShowPicker(true)}
+              >
+                <Ionicons name="calendar-outline" size={18} color={colors.textMuted} />
+                <Text style={styles.timeText}>{startTime.toLocaleString()}</Text>
+              </Pressable>
+              {showPicker && (
+                <DateTimePicker
+                  value={startTime}
+                  mode="datetime"
+                  minimumDate={new Date()}
+                  onChange={(_, date) => {
+                    setShowPicker(Platform.OS === 'ios');
+                    if (date) setStartTime(date);
+                  }}
+                />
+              )}
+            </>
           )}
         </Section>
 
@@ -397,3 +435,9 @@ const styles = StyleSheet.create({
   },
   submitText: { color: colors.primaryText, fontWeight: '700', fontSize: 16 },
 });
+
+// Format a Date for <input type="datetime-local"> in the user's local time.
+function toLocalInputValue(d: Date) {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}

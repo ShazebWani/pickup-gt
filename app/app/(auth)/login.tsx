@@ -5,7 +5,6 @@ import {
   TextInput,
   Pressable,
   StyleSheet,
-  Alert,
   ActivityIndicator,
   KeyboardAvoidingView,
   ScrollView,
@@ -16,6 +15,7 @@ import { signInWithEmailAndPassword } from 'firebase/auth';
 import { Ionicons } from '@expo/vector-icons';
 import { auth } from '../../src/lib/firebase';
 import { colors, radius, spacing, pressedStyle } from '../../src/theme';
+import { showAlert } from '../../src/lib/alert';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -24,14 +24,14 @@ export default function Login() {
 
   async function handleLogin() {
     if (!email || !password) {
-      Alert.alert('Missing info', 'Enter an email and password.');
+      showAlert('Missing info', 'Enter an email and password.');
       return;
     }
     setLoading(true);
     try {
       await signInWithEmailAndPassword(auth, email.trim(), password);
     } catch (err) {
-      Alert.alert('Login failed', (err as Error).message);
+      showAlert('Login failed', (err as Error).message);
     } finally {
       setLoading(false);
     }

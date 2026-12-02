@@ -14,6 +14,8 @@ export interface CourtReportPayload {
   variant?: 'A' | 'B';
   trigger?: ReportTrigger;
   context?: ReportContext;
+  // Sprint 5: ms from opening the form to submitting it.
+  formMs?: number;
 }
 export interface CourtSnapshot {
   courtId: string;

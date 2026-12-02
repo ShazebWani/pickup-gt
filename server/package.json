@@ -10,7 +10,9 @@
     "export": "tsx src/scripts/export-sprint3.ts",
     "export:s4": "tsx src/scripts/export-sprint4.ts",
     "test:courts": "tsx --test test/courts.integration.test.ts",
-    "test:experiment": "tsx --test test/experiment.test.ts"
+    "test:experiment": "tsx --test test/experiment.test.ts",
+    "test:sprint5": "tsx --test test/sprint5.test.ts",
+    "test": "tsx --test test/experiment.test.ts test/sprint5.test.ts"
   },
   "dependencies": {
     "cors": "^2.8.5",

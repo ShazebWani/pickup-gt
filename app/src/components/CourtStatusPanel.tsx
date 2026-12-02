@@ -22,6 +22,15 @@ interface Props {
 
 type CardState = 'fresh' | 'stale' | 'none';
 
+// Sprint 5: four plain choices instead of six (Sprint 4 sessions: every
+// reporting error was the observation time, not the status).
+const TIME_CHOICES = [
+  { minutes: 0, label: "I'm here now" },
+  { minutes: 5, label: 'About 5 min ago' },
+  { minutes: 15, label: 'About 15 min ago' },
+  { minutes: 30, label: '30+ min ago' },
+];
+
 function ageText(minutes: number) {
   return minutes === 0 ? 'less than a minute' : `${minutes} min`;
 }
@@ -30,7 +39,9 @@ export function CourtStatusPanel({ data, loading, error, elapsedMs, variant, con
   const [editing, setEditing] = useState(false);
   const [courtLabel, setCourtLabel] = useState('');
   const [status, setStatus] = useState<CourtStatus | null>(null);
-  const [observedMinutesAgo, setObservedMinutesAgo] = useState(0);
+  // null until the player picks, so nobody submits the default by accident (Sprint 4 finding).
+  const [observedMinutesAgo, setObservedMinutesAgo] = useState<number | null>(null);
+  const formOpenedAt = useRef(0);
   const [trigger, setTrigger] = useState<ReportTrigger>('menu');
   // Court the open form belongs to, so it renders under that court instead of
   // at the bottom of the card. null = general report (form at the bottom).
@@ -38,7 +49,7 @@ export function CourtStatusPanel({ data, loading, error, elapsedMs, variant, con
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
-  const canSave = courtLabel.trim().length > 0 && status !== null && !saving;
+  const canSave = courtLabel.trim().length > 0 && status !== null && observedMinutesAgo !== null && !saving;
   const isB = variant === 'B';
 
   // Log each court state a player sees once per screen, so the export can
@@ -67,7 +78,8 @@ export function CourtStatusPanel({ data, loading, error, elapsedMs, variant, con
     setFormFor(courtId);
     setCourtLabel(label);
     setStatus(null);
-    setObservedMinutesAgo(0);
+    setObservedMinutesAgo(null);
+    formOpenedAt.current = Date.now();
     setTrigger(from);
     setEditing(true);
     setSaved(false);
@@ -75,12 +87,13 @@ export function CourtStatusPanel({ data, loading, error, elapsedMs, variant, con
   }
 
   async function submit() {
-    if (!canSave || !status) return;
+    if (!canSave || !status || observedMinutesAgo === null) return;
     setSaving(true);
     setSaveError(null);
     setSaved(false);
     try {
-      await onSubmit({ courtLabel: courtLabel.trim(), status, observedMinutesAgo, variant, trigger, context });
+      const formMs = formOpenedAt.current ? Date.now() - formOpenedAt.current : undefined;
+      await onSubmit({ courtLabel: courtLabel.trim(), status, observedMinutesAgo, variant, trigger, context, formMs });
       setEditing(false);
       setStatus(null);
       setSaved(true);
@@ -103,11 +116,12 @@ export function CourtStatusPanel({ data, loading, error, elapsedMs, variant, con
         disabled={saving} onPress={() => setStatus(value)} style={[styles.chip, status === value && styles.selected]}>
         <Text style={status === value ? styles.selectedText : styles.body}>{COURT_STATUS_LABELS[value]}</Text>
       </Pressable>)}</View>
-      <Text style={styles.strong}>When did you observe it?</Text>
-      <View style={styles.row}>{[0, 5, 15, 30, 60, 120].map((minutes) => <Pressable
+      <Text style={styles.strong}>When were you at the court?</Text>
+      <Text style={styles.note}>Pick the closest one.</Text>
+      <View style={styles.row}>{TIME_CHOICES.map(({ minutes, label: text }) => <Pressable
         key={minutes} accessibilityRole="radio" aria-checked={observedMinutesAgo === minutes} accessibilityState={{ checked: observedMinutesAgo === minutes, disabled: saving }}
         disabled={saving} onPress={() => setObservedMinutesAgo(minutes)} style={[styles.chip, observedMinutesAgo === minutes && styles.selected]}>
-        <Text style={observedMinutesAgo === minutes ? styles.selectedText : styles.body}>{minutes === 0 ? 'Just now' : `${minutes} min ago`}</Text>
+        <Text style={observedMinutesAgo === minutes ? styles.selectedText : styles.body}>{text}</Text>
       </Pressable>)}</View>
       <Text style={styles.note}>Only submit what you personally observed. An available court may fill before you arrive.</Text>
       {saveError && <Text accessibilityRole="alert" style={styles.error}>{saveError}</Text>}
@@ -157,7 +171,7 @@ export function CourtStatusPanel({ data, loading, error, elapsedMs, variant, con
           <Text style={styles.stateTitle}>{unknown ? 'No recent information' : `${label}, ${age === 0 ? 'just now' : `${age} min ago`}`}</Text>
         </View>
         {unknown
-          ? <Text style={styles.body}>Last seen: {label.toLowerCase()}, {ageText(age)} ago. It may have changed.</Text>
+          ? <Text style={styles.body}>Last report: {label.toLowerCase()}, {ageText(age)} ago. It may have changed.</Text>
           : <>
             <Text style={styles.body}>Seen by a player at the court.</Text>
             <Text style={styles.note}>Courts can fill up after a report. This is not a reservation.</Text>

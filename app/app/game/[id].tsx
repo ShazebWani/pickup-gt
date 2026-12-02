@@ -5,7 +5,6 @@ import {
   StyleSheet,
   FlatList,
   Pressable,
-  Alert,
   ActivityIndicator,
   Linking,
   Platform,
@@ -25,6 +24,8 @@ import { logEvent } from '../../src/lib/events';
 import { colors, radius, spacing, pressedStyle } from '../../src/theme';
 import { CourtStatusCard } from '../../src/components/CourtStatusCard';
 import { COURT_VENUE_ID } from '../../src/lib/courts';
+import { showAlert } from '../../src/lib/alert';
+import WebMap from '../../src/components/WebMap';
 
 export default function GameDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -100,7 +101,7 @@ export default function GameDetail() {
     } catch (err) {
       const message =
         err instanceof ApiError ? err.message : (err as Error).message;
-      Alert.alert('Could not join', message);
+      showAlert('Could not join', message);
     } finally {
       setActionLoading(false);
     }
@@ -113,7 +114,7 @@ export default function GameDetail() {
     } catch (err) {
       const message =
         err instanceof ApiError ? err.message : (err as Error).message;
-      Alert.alert('Could not check in', message);
+      showAlert('Could not check in', message);
     } finally {
       setActionLoading(false);
     }
@@ -126,14 +127,14 @@ export default function GameDetail() {
     } catch (err) {
       const message =
         err instanceof ApiError ? err.message : (err as Error).message;
-      Alert.alert('Could not leave', message);
+      showAlert('Could not leave', message);
     } finally {
       setActionLoading(false);
     }
   }
 
   function handleCancel() {
-    Alert.alert('Cancel game?', 'This cannot be undone.', [
+    showAlert('Cancel game?', 'This cannot be undone.', [
       { text: 'Keep game', style: 'cancel' },
       {
         text: 'Cancel game',
@@ -146,7 +147,7 @@ export default function GameDetail() {
           } catch (err) {
             const message =
               err instanceof ApiError ? err.message : (err as Error).message;
-            Alert.alert('Could not cancel', message);
+            showAlert('Could not cancel', message);
           } finally {
             setActionLoading(false);
           }
@@ -159,6 +160,7 @@ export default function GameDetail() {
     const url = Platform.select({
       ios: `maps:0,0?q=${game!.lat},${game!.lng}`,
       android: `geo:0,0?q=${game!.lat},${game!.lng}(${encodeURIComponent(game!.spotName)})`,
+      web: `https://www.google.com/maps/search/?api=1&query=${game!.lat},${game!.lng}`,
     });
     if (url) Linking.openURL(url);
   }
@@ -244,19 +246,28 @@ export default function GameDetail() {
           </View>}
 
           <View style={styles.mapWrap}>
-            <MapView
-              style={styles.map}
-              provider={Platform.OS === 'android' ? PROVIDER_GOOGLE : undefined}
-              initialRegion={{
-                latitude: game.lat,
-                longitude: game.lng,
-                latitudeDelta: 0.01,
-                longitudeDelta: 0.01,
-              }}
-              pointerEvents="none"
-            >
-              <Marker coordinate={{ latitude: game.lat, longitude: game.lng }} />
-            </MapView>
+            {Platform.OS === 'web' ? (
+              <WebMap
+                style={styles.map}
+                center={{ latitude: game.lat, longitude: game.lng }}
+                zoom={16}
+                markers={[{ id: game.id, latitude: game.lat, longitude: game.lng, color: SPORT_COLORS[game.sport], label: game.spotName }]}
+              />
+            ) : (
+              <MapView
+                style={styles.map}
+                provider={Platform.OS === 'android' ? PROVIDER_GOOGLE : undefined}
+                initialRegion={{
+                  latitude: game.lat,
+                  longitude: game.lng,
+                  latitudeDelta: 0.01,
+                  longitudeDelta: 0.01,
+                }}
+                pointerEvents="none"
+              >
+                <Marker coordinate={{ latitude: game.lat, longitude: game.lng }} />
+              </MapView>
+            )}
           </View>
 
           <Pressable
