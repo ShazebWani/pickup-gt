@@ -16,6 +16,8 @@ export interface ReportInput {
   variant?: LabelVariant | null;
   trigger?: ReportTrigger | null;
   context?: ReportContext;
+  // Sprint 5: ms from opening the report form to submitting it (optional).
+  formMs?: number | null;
 }
 
 export function parseReport(body: unknown): ReportInput | null {
@@ -33,9 +35,14 @@ export function parseReport(body: unknown): ReportInput | null {
   const trigger = optional(b.trigger, REPORT_TRIGGERS);
   const context = optional(b.context, REPORT_CONTEXTS);
   if (variant === undefined || trigger === undefined || context === undefined) return null;
+  let formMs: number | null = null;
+  if (b.formMs !== undefined && b.formMs !== null) {
+    if (typeof b.formMs !== 'number' || !Number.isFinite(b.formMs) || b.formMs < 0) return null;
+    formMs = Math.min(Math.round(b.formMs), 30 * 60_000);
+  }
   return {
     courtLabel, status: b.status as CourtStatus, observedMinutesAgo: b.observedMinutesAgo,
-    variant, trigger, context: context ?? 'live',
+    variant, trigger, context: context ?? 'live', formMs,
   };
 }
 
@@ -45,7 +52,9 @@ export function courtIdFor(venueId: string, courtLabel: string): string {
   return encodeURIComponent(`${venueId}:${courtLabel.trim().replace(/\s+/g, ' ').toLowerCase()}`);
 }
 
-export async function saveCourtReport(db: Firestore, uid: string, input: ReportInput, now = Date.now()) {
+export async function saveCourtReport(
+  db: Firestore, uid: string, input: ReportInput, now = Date.now(), platform = 'unknown'
+) {
   const courtId = courtIdFor(COURT_VENUE_ID, input.courtLabel);
   const reportRef = db.collection('courtReports').doc();
   const latestRef = db.collection('courtStatuses').doc(courtId);
@@ -57,6 +66,7 @@ export async function saveCourtReport(db: Firestore, uid: string, input: ReportI
     submittedAt: Timestamp.fromMillis(now),
     source: input.context === 'session' ? 'session' : 'player',
     variant: input.variant ?? null, trigger: input.trigger ?? null,
+    platform,
   };
   const metadata: Record<string, string | number> = {
     reportId: report.id, courtId, venueId: report.venueId,
@@ -64,13 +74,14 @@ export async function saveCourtReport(db: Firestore, uid: string, input: ReportI
   };
   if (input.variant) metadata.variant = input.variant;
   if (input.trigger) metadata.trigger = input.trigger;
+  if (input.formMs != null) metadata.formMs = input.formMs;
   // History, latest status and tracking succeed together. A late submission
   // about an older observation must not overwrite a more recent observation.
   await db.runTransaction(async (tx) => {
     const latest = await tx.get(latestRef);
     tx.create(reportRef, report);
     tx.create(eventRef, {
-      uid, type: 'court_reported', gameId: null, timestamp: report.submittedAt, metadata,
+      uid, type: 'court_reported', gameId: null, timestamp: report.submittedAt, platform, metadata,
     });
     // Session reports describe fixture courts, not the real gym.
     if (input.context === 'session') return;
@@ -81,7 +92,7 @@ export async function saveCourtReport(db: Firestore, uid: string, input: ReportI
   return { id: report.id, courtId };
 }
 
-export async function readCourtStatuses(db: Firestore, now = Date.now()) {
+export async function readCourtStatuses(db: Firestore, now = Date.now(), staleAfterMinutes = STALE_AFTER_MINUTES) {
   const snapshot = await db.collection('courtStatuses').where('venueId', '==', COURT_VENUE_ID).get();
   const courts = snapshot.docs.map((doc) => {
     const r = doc.data();
@@ -92,8 +103,8 @@ export async function readCourtStatuses(db: Firestore, now = Date.now()) {
       courtId: doc.id, courtLabel: r.courtLabel, status: r.status,
       observedAt: r.observedAt.toDate().toISOString(),
       submittedAt: r.submittedAt.toDate().toISOString(),
-      ageMs, stale: ageMs >= STALE_AFTER_MINUTES * 60_000,
+      ageMs, stale: ageMs >= staleAfterMinutes * 60_000,
     };
   }).sort((a, b) => a.courtLabel.localeCompare(b.courtLabel, undefined, { numeric: true }));
-  return { venueId: COURT_VENUE_ID, staleAfterMinutes: STALE_AFTER_MINUTES, courts };
+  return { venueId: COURT_VENUE_ID, staleAfterMinutes, courts };
 }

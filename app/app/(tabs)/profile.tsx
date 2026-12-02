@@ -38,9 +38,9 @@ export default function Profile() {
         </View>
       </View>
 
-      {/* Sprint 4 moderated sessions: set the court card variant and show the
-          fixed session screens. Stays on this device only. */}
-      <View style={styles.testing}>
+      {/* Team accounts only (TEAM_MEMBERS on the server): set the court card
+          variant and show the fixed session screens. Stays on this device. */}
+      {experiment.team && <View style={styles.testing}>
         <Text style={styles.testingTitle}>Testing</Text>
         <Text style={styles.testingNote}>
           Court card: {experiment.variant}{experiment.override ? ' (set here)' : ' (assigned)'}
@@ -64,7 +64,7 @@ export default function Profile() {
             </Pressable>;
           })}
         </View>
-      </View>
+      </View>}
 
       <Pressable
         style={({ pressed }) => [styles.signOut, pressedStyle(pressed)]}

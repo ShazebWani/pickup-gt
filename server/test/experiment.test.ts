@@ -13,12 +13,12 @@ test('variant assignment is stable and splits users across A and B', () => {
 });
 
 test('Sprint 3 report bodies still parse, as live reports with no variant', () => {
-  assert.deepEqual(parseReport(base), { ...base, variant: null, trigger: null, context: 'live' });
+  assert.deepEqual(parseReport(base), { ...base, variant: null, trigger: null, context: 'live', formMs: null });
 });
 
 test('Sprint 4 fields parse when valid', () => {
   assert.deepEqual(parseReport({ ...base, variant: 'B', trigger: 'cta', context: 'session' }),
-    { ...base, variant: 'B', trigger: 'cta', context: 'session' });
+    { ...base, variant: 'B', trigger: 'cta', context: 'session', formMs: null });
 });
 
 test('invalid Sprint 4 fields are rejected', () => {

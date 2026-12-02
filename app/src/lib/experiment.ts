@@ -1,5 +1,5 @@
-// Sprint 4 court label A/B test (see server/src/services/experiment.ts).
-// The server assigns A or B from a hash of the uid. Moderators can override
+// Court label A/B test (see server/src/services/experiment.ts).
+// The server assigns A or B and stores it (Sprint 5). Moderators can override
 // the variant and turn on session mode from Profile > Testing; both settings
 // stay on the device only.
 import { useEffect, useSyncExternalStore } from 'react';
@@ -16,7 +16,7 @@ const OVERRIDE_KEY = 'pgt.labelVariantOverride';
 const SESSION_KEY = 'pgt.sessionMode';
 
 interface State {
-  assigned: { uid: string; variant: LabelVariant } | null;
+  assigned: { uid: string; variant: LabelVariant; team: boolean } | null;
   override: LabelVariant | null;
   sessionMode: SessionMode;
 }
@@ -61,10 +61,10 @@ async function load() {
   if (!uid || state.assigned?.uid === uid || fetchingFor === uid) return;
   fetchingFor = uid;
   try {
-    const { variant } = await api.myVariant();
-    update({ assigned: { uid, variant } });
+    const { variant, team } = await api.myVariant();
+    update({ assigned: { uid, variant, team: !!team } });
   } catch {
-    update({ assigned: { uid, variant: localVariantFor(uid) } });
+    update({ assigned: { uid, variant: localVariantFor(uid), team: false } });
   } finally {
     fetchingFor = null;
   }
@@ -89,11 +89,16 @@ export function useLabelExperiment() {
   const s = useSyncExternalStore(subscribe, () => state);
   const uid = auth.currentUser?.uid ?? null;
   useEffect(() => { void load(); }, [uid]);
-  const assigned = s.assigned && s.assigned.uid === uid ? s.assigned.variant : uid ? localVariantFor(uid) : 'A';
+  const mine = s.assigned && s.assigned.uid === uid ? s.assigned : null;
+  const assigned = mine ? mine.variant : uid ? localVariantFor(uid) : 'A';
+  // Sprint 5: overrides and session screens only apply on team accounts, so
+  // a real tester can never see a fixed screen or switch cards.
+  const team = !!mine?.team;
   return {
-    variant: (s.override ?? assigned) as LabelVariant,
+    team,
+    variant: ((team ? s.override : null) ?? assigned) as LabelVariant,
     assigned,
-    override: s.override,
-    sessionMode: s.sessionMode,
+    override: team ? s.override : null,
+    sessionMode: team ? s.sessionMode : 'off' as SessionMode,
   };
 }

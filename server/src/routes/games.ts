@@ -85,16 +85,17 @@ function validateCreateGameBody(body: Partial<CreateGameBody>): string | null {
 }
 
 async function logEvent(
-  uid: string,
+  req: AuthedRequest,
   type: EventType,
   gameId: string | null,
   metadata: Record<string, string | number> | null = null
 ) {
   await db.collection('events').add({
-    uid,
+    uid: req.uid!,
     type,
     gameId,
     timestamp: FieldValue.serverTimestamp(),
+    platform: req.platform ?? 'unknown',
     metadata,
   });
 }
@@ -149,7 +150,7 @@ router.post('/', requireAuth, async (req: AuthedRequest, res: Response) => {
     joinInstructions,
   });
 
-  await logEvent(uid, 'game_created', gameRef.id, {
+  await logEvent(req, 'game_created', gameRef.id, {
     pace: pace ?? 'none',
     newcomersWelcome: newcomersWelcome ? 1 : 0,
     hasJoinInstructions: joinInstructions ? 1 : 0,
@@ -195,7 +196,7 @@ router.post('/:id/join', requireAuth, async (req: AuthedRequest, res: Response) 
       });
     });
 
-    await logEvent(uid, 'game_joined', req.params.id);
+    await logEvent(req, 'game_joined', req.params.id);
     res.json({ ok: true });
   } catch (err: any) {
     if (err?.status) {
@@ -233,7 +234,7 @@ router.post('/:id/leave', requireAuth, async (req: AuthedRequest, res: Response)
       });
     });
 
-    await logEvent(uid, 'game_left', req.params.id);
+    await logEvent(req, 'game_left', req.params.id);
     res.json({ ok: true });
   } catch (err: any) {
     if (err?.status) {
@@ -260,7 +261,7 @@ router.delete('/:id', requireAuth, async (req: AuthedRequest, res: Response) => 
   }
 
   await gameRef.update({ status: 'cancelled' });
-  await logEvent(uid, 'game_cancelled', req.params.id, {
+  await logEvent(req, 'game_cancelled', req.params.id, {
     playerCount: (game.players ?? []).length,
   });
   res.json({ ok: true });
@@ -316,7 +317,7 @@ router.post('/:id/checkin', requireAuth, async (req: AuthedRequest, res: Respons
       tx.update(gameRef, { players: newPlayers });
     });
 
-    await logEvent(uid, 'checked_in', req.params.id, { minutesFromStart });
+    await logEvent(req, 'checked_in', req.params.id, { minutesFromStart });
     res.json({ ok: true });
   } catch (err: any) {
     if (err?.status) {
