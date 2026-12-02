@@ -251,14 +251,15 @@ export function buildOverview(snap: Snapshot, opts: {
     funnel: funnel(events, include),
     ab: abSummary(events, snap.assignments, include),
     coverage: coverage(liveReports.filter((r) => include(r.uid)), since, now, staleCutoffMinutes),
+    // Only statuses observed during this sprint; older ones are left over
+    // from earlier test rounds and would read as current.
     board: snap.statuses
-      .filter((s) => s.source !== 'session')
+      .filter((s) => s.source !== 'session' && s.observedAt >= since)
       .map((s) => {
         const ageMin = Math.floor((now - s.observedAt) / 60_000);
         return {
           courtId: s.courtId, courtLabel: s.courtLabel, status: s.status, ageMinutes: ageMin,
           stale: ageMin >= staleCutoffMinutes, reporter: who(s.uid), role: role(s.uid),
-          before: s.observedAt < since,
         };
       })
       .sort((a, b) => a.courtLabel.localeCompare(b.courtLabel, undefined, { numeric: true })),

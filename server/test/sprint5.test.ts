@@ -114,6 +114,24 @@ test('overview marks who posted each live court status', () => {
     ['Court 2', 'tester', 'T01', false],
   ]);
   assert.ok(!JSON.stringify(o).includes('Real Name'));
+  assert.ok(o.board.every((b) => !('before' in b)));
+});
+
+test('court board leaves out statuses observed before the sprint started', () => {
+  const since = 1_000 * MIN;
+  const now = since + 60 * MIN;
+  const status = (courtId: string, observedAt: number, source = 'player') =>
+    ({ courtId, courtLabel: courtId, status: 'available', observedAt, uid: 't', source });
+  const o = buildOverview({
+    users: [], events: [], reports: [], assignments: [],
+    statuses: [
+      status('old', since - 1),            // a day before: left over from Sprint 4
+      status('edge', since),               // exactly at the start: kept
+      status('new', now - 5 * MIN),
+      status('fixture', now - MIN, 'session'),
+    ],
+  }, { team: new Set(), now, since, staleCutoffMinutes: 30, includeTeam: false });
+  assert.deepEqual(o.board.map((b) => b.courtId), ['edge', 'new']);
 });
 
 test('admin check needs a verified listed email or a listed uid', () => {

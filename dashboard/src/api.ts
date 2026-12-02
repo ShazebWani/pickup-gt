@@ -30,7 +30,7 @@ export interface Overview {
   funnel: { key: string; label: string; users: number }[];
   ab: Record<'A' | 'B', { assigned: number; sawCard: number; tapped: number; reported: number; tapRate: number; reportRate: number; medianFormSeconds: number | null }>;
   coverage: { coveredMinutes: number; windowMinutes: number; share: number };
-  board: { courtId: string; courtLabel: string; status: string; ageMinutes: number; stale: boolean; reporter: string; role: Role; before: boolean }[];
+  board: { courtId: string; courtLabel: string; status: string; ageMinutes: number; stale: boolean; reporter: string; role: Role }[];
   recentReports: { id: string; submittedAt: string; courtLabel: string; status: string; observedMinutesBefore: number; source: string; variant: string | null; platform: string; reporter: string; role: Role; formSeconds: number | null }[];
   people: { uid: string; label: string; role: Role; events: number; lastSeen: string | null; variant: 'A' | 'B' | null }[];
   flags: { assignmentMode: 'hash' | 'balance'; staleCutoffMinutes: number; updatedAt: string | null; updatedBy: string | null };
