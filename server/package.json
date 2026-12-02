@@ -12,7 +12,7 @@
     "test:courts": "tsx --test test/courts.integration.test.ts",
     "test:experiment": "tsx --test test/experiment.test.ts",
     "test:sprint5": "tsx --test test/sprint5.test.ts",
-    "test": "tsx --test test/experiment.test.ts test/sprint5.test.ts"
+    "test": "tsx --test test/experiment.test.ts test/sprint5.test.ts test/names.test.ts"
   },
   "dependencies": {
     "cors": "^2.8.5",

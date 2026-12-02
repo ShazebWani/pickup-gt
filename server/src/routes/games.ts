@@ -1,6 +1,7 @@
 import { Router, Response } from 'express';
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
-import { db } from '../services/firestore';
+import { db, auth } from '../services/firestore';
+import { pickDisplayName } from '../services/names';
 import { getWeatherAt } from '../services/weather';
 import { requireAuth, AuthedRequest } from '../middleware/auth';
 import type { CreateGameBody, EventType, Pace, Sport } from '../types';
@@ -102,7 +103,14 @@ async function logEvent(
 
 async function getDisplayName(uid: string): Promise<string> {
   const userDoc = await db.collection('users').doc(uid).get();
-  return (userDoc.data()?.displayName as string) ?? 'Player';
+  const profileName = userDoc.data()?.displayName;
+  if (typeof profileName === 'string' && profileName.trim()) return profileName.trim();
+  try {
+    const user = await auth.getUser(uid);
+    return pickDisplayName(null, user.displayName, user.email);
+  } catch {
+    return 'Player';
+  }
 }
 
 router.post('/', requireAuth, async (req: AuthedRequest, res: Response) => {
