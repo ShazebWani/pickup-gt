@@ -1,9 +1,12 @@
-// Web-only map (react-native-maps has no web build). Uses Leaflet with
-// OpenStreetMap tiles. Markers are colored circles so no image assets are needed.
+// Web-only map (react-native-maps has no web build). Uses Leaflet for the
+// map and markers, with OpenFreeMap's Liberty vector style drawn by MapLibre
+// underneath. OpenFreeMap is free, needs no key and allows production use. Markers are colored circles so no image assets are needed.
 import React, { useEffect, useRef } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import 'maplibre-gl/dist/maplibre-gl.css';
+import '@maplibre/maplibre-gl-leaflet';
 import type { WebMapProps } from './WebMap.types';
 
 export type { WebMapMarker, WebMapProps } from './WebMap.types';
@@ -24,12 +27,11 @@ export default function WebMap({ center, zoom = 15, markers, onMarkerPress, onMa
       zoom
     );
     L.control.zoom({ position: 'topright' }).addTo(map);
+    // Keep the required map credit on one line on small maps.
+    map.attributionControl.setPrefix(false);
     // CARTO basemaps now need an API key (every tile came back as an
-    // "API KEY REQUIRED" image), so use OpenStreetMap's standard tiles.
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-    }).addTo(map);
+    // "API KEY REQUIRED" image). The style supplies its own attribution.
+    L.maplibreGL({ style: 'https://tiles.openfreemap.org/styles/liberty' }).addTo(map);
     map.on('click', (e: L.LeafletMouseEvent) => handlers.current.onMapPress?.(e.latlng.lat, e.latlng.lng));
     layerRef.current = L.layerGroup().addTo(map);
     mapRef.current = map;
